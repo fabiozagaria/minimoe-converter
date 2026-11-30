@@ -37,6 +37,10 @@
       <label class="calm-field" id="width-field" hidden>Larghezza in px
         <input id="width" class="calm-input" type="number" min="1" step="1" value="1920" inputmode="numeric">
       </label>
+      <label class="check">
+        <input id="cutout" type="checkbox">
+        <span>Rimuovi lo sfondo ✂️<small class="calm-muted">Il soggetto resta su fondo trasparente</small></span>
+      </label>
       <label class="calm-field"><span class="field__head">Nitidezza <span id="sharpen-value" class="calm-chip">20</span></span>
         <input id="sharpen" type="range" min="0" max="100" value="20">
       </label>
@@ -48,6 +52,8 @@
     <button id="download-all" type="button" class="calm-btn calm-btn--secondary">Scarica tutto (ZIP)</button>
     <button id="clear" type="button" class="calm-btn calm-btn--text">Svuota la lista</button>
   </div>
+
+  <p id="cutout-note" class="calm-alert" role="status" hidden></p>
 
   <p id="notice" class="calm-alert calm-alert--danger" role="alert" hidden></p>
 
@@ -64,6 +70,46 @@
   <div class="calm-dialog__actions">
     <button id="confirm-clear-no" type="button" class="calm-btn calm-btn--text">Tienila</button>
     <button id="confirm-clear-yes" type="button" class="calm-btn calm-btn--danger">Svuota</button>
+  </div>
+</dialog>
+
+<dialog id="editor" class="calm-dialog editor" aria-labelledby="editor-title">
+  <div class="editor__head">
+    <h2 id="editor-title">Ritocca il ritaglio</h2>
+    <p class="calm-muted">Cancella dove resta sfondo, ripristina dove il soggetto è stato tagliato.</p>
+  </div>
+  <div class="editor__tools" role="toolbar" aria-label="Strumenti">
+    <button id="editor-tool-erase" type="button" class="calm-btn calm-btn--secondary" aria-pressed="true">Cancella</button>
+    <button id="editor-tool-restore" type="button" class="calm-btn calm-btn--secondary" aria-pressed="false">Ripristina</button>
+    <button id="editor-tool-move" type="button" class="calm-btn calm-btn--secondary" aria-pressed="false">Sposta</button>
+    <span class="editor__sep" aria-hidden="true"></span>
+    <button id="editor-undo" type="button" class="calm-btn calm-btn--text">Annulla</button>
+    <button id="editor-redo" type="button" class="calm-btn calm-btn--text">Ripeti</button>
+    <span class="editor__sep" aria-hidden="true"></span>
+    <button id="editor-zoom-out" type="button" class="calm-btn calm-btn--text" aria-label="Riduci lo zoom">−</button>
+    <button id="editor-zoom-in" type="button" class="calm-btn calm-btn--text" aria-label="Ingrandisci lo zoom">+</button>
+  </div>
+  <div class="editor__sliders">
+    <label class="calm-field">Pennello <input id="editor-size" type="range" min="2" max="200" value="20"></label>
+    <label class="calm-field">Morbidezza <input id="editor-soft" type="range" min="0" max="100" value="20"></label>
+  </div>
+  <div id="editor-view" class="editor__view"><div id="editor-stage" class="editor__stage"><canvas id="editor-canvas"></canvas></div></div>
+  <div id="editor-swatches" class="editor__swatches" role="group" aria-label="Sfondo di anteprima"></div>
+  <p class="calm-muted editor__hint">L’anteprima serve solo a controllare: il file resta con lo sfondo trasparente.</p>
+  <div class="calm-dialog__actions">
+    <button id="editor-close" type="button" class="calm-btn calm-btn--text">Chiudi</button>
+    <button id="editor-apply" type="button" class="calm-btn calm-btn--primary">Applica</button>
+  </div>
+</dialog>
+
+<dialog id="confirm-discard" class="calm-dialog">
+  <div class="calm-dialog__body">
+    <h2>Scartare le modifiche?</h2>
+    <p class="calm-muted">I ritocchi fatti finora andranno persi.</p>
+  </div>
+  <div class="calm-dialog__actions">
+    <button id="discard-no" type="button" class="calm-btn calm-btn--text">Continua a ritoccare</button>
+    <button id="discard-yes" type="button" class="calm-btn calm-btn--danger">Scarta</button>
   </div>
 </dialog>
 <script>/*__JS__*/</script>

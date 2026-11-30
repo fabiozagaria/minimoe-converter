@@ -95,3 +95,7 @@ Decisioni che ne derivano (mie, da verificare):
 8. **Immagini grandi.** Il modello lavora comunque a circa 1024 px, quindi la dimensione dell'immagine incide sulla rifinitura e sul ridimensionamento, non sull'AI. Si assume di default fino a circa 6000 px per lato; i limiti già esistenti (16000 px, 200 MP) restano.
 9. **Browser di riferimento: Chrome** (risposta di Martina, "usa chrome"), su Windows. Lo dicono README e interfaccia. WebGPU è il percorso principale; Edge funziona allo stesso modo, gli altri browser ricadono su WASM.
 10. **Verifica.** Nel container dei test non c'è una GPU: i test automatici usano il segmentatore finto (e, per la parte con il modello vero, WASM). La velocità e la qualità su WebGPU vanno provate a mano su Chrome con la RTX 3050 di Martina, e il risultato annotato nel README.
+
+## Aggiornamento durante la realizzazione (Task 6)
+
+Il ripiego WASM con BiRefNet non funziona: l'inferenza finisce in `std::bad_alloc` e l'ingresso del modello è fisso a 1024 px (prova in `docs/cutout-model.md`). Quindi la decisione 7 cambia: **senza WebGPU (o senza fp16) si usa un modello leggero, MODNet (Apache-2.0, 26 MB), pensato per le persone e meno preciso sugli altri soggetti**, e l'interfaccia lo dice prima del download. Con WebGPU resta BiRefNet lite fp16. Questo ripiego è stato verificato con il modello vero; il percorso WebGPU no, perché qui non c'è una GPU.

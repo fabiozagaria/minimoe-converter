@@ -1,7 +1,7 @@
 # Minimoe
 
-Convertitore di immagini in **PNG ad alta definizione**, pensato per chi lavora di grafica.
-È una pagina unica che si apre con un doppio clic: funziona offline e le immagini restano sul tuo computer, non vengono caricate da nessuna parte.
+Convertitore di immagini in **PNG ad alta definizione**, con **rimozione dello sfondo**, pensato per chi lavora di grafica.
+Funziona nel browser e le immagini restano sul tuo computer: non vengono mai caricate da nessuna parte.
 
 ![Minimoe, tema chiaro](screenshots/minimoe-light.png)
 
@@ -10,6 +10,8 @@ Convertitore di immagini in **PNG ad alta definizione**, pensato per chi lavora 
 - Accetta **JPG, PNG, WebP, HEIC/HEIF, BMP e GIF** (le GIF animate diventano un PNG del primo fotogramma), anche tante insieme.
 - Ingrandisce con filtro **Lanczos3** (libreria `pica`) di **2x, 3x, 4x** oppure fino a una **larghezza precisa** in pixel, mantenendo le proporzioni. Si può anche rimpicciolire.
 - Salva **PNG senza perdita di qualità**, con la **trasparenza** conservata e **300 DPI** nei metadati (utile per la stampa).
+- **Rimuove lo sfondo** con un modello AI che gira sul tuo computer: il soggetto resta su fondo trasparente, con bordi nitidi e senza i residui di colore del vecchio sfondo, per metterlo su sfondi e scenari diversi.
+- **Ritocca a mano** dove il ritaglio non è perfetto (pelo, capelli, bordi complicati): pennello per cancellare e ripristinare, zoom, annulla e ripeti, e anteprima su sfondi diversi (scacchiera, colori, sfumature o una tua immagine). L'anteprima serve solo a controllare: il file resta trasparente.
 - Regola la nitidezza con un cursore (predefinita 20, 0 la disattiva).
 - Rispetta l'orientamento EXIF: le foto da telefono escono dritte.
 - Scarica i file uno per uno o tutti insieme in uno **ZIP**. I nomi sono del tipo `foto-hd.png`; se due file hanno lo stesso nome diventano `foto-hd-2.png` e così via.
@@ -18,16 +20,37 @@ Convertitore di immagini in **PNG ad alta definizione**, pensato per chi lavora 
 
 ## Come si usa
 
-1. Apri `dist/index.html` nel browser (Chrome, Edge o simili).
-2. Trascina le immagini nella pagina oppure usa **Scegli le immagini**.
-3. Scegli l'ingrandimento e, se serve, la nitidezza.
-4. Premi **Converti in PNG HD**.
-5. Scarica i singoli file con **Scarica** oppure tutti con **Scarica tutto (ZIP)**.
+Browser di riferimento: **Chrome** su Windows.
 
-Il file `dist/index.html` non è nel repository: si genera con `npm run build` (vedi sotto).
+1. Apri Minimoe dal sito (per il ritaglio serve il sito: vedi sotto).
+2. Trascina le immagini nella pagina oppure usa **Scegli le immagini**.
+3. Scegli l'ingrandimento, la nitidezza e, se vuoi il ritaglio, spunta **Rimuovi lo sfondo**.
+4. Premi **Converti in PNG HD**.
+5. Le righe ritagliate mostrano "Ritagliata, da rivedere": premi **Ritocca** per controllarle e correggerle, poi **Applica**.
+6. Scarica i singoli file con **Scarica** oppure tutti con **Scarica tutto (ZIP)**.
+
+### Dal sito o da file
+
+- **Dal sito** (pubblicato su Vercel): tutto, ritaglio compreso.
+- **Da file** (`dist/index.html` aperto con doppio clic): conversione e ingrandimento funzionano e non servono né rete né installazioni; il ritaglio no, perché il modello ha bisogno di file e di un worker che da `file://` il browser non carica. L'opzione risponde "Per il ritaglio apri Minimoe dal sito".
+
+## Il modello di ritaglio
+
+Il ritaglio usa `transformers.js` con onnxruntime nel browser. Il modello dipende da cosa offre il browser; l'interfaccia lo dice **prima** di scaricare:
+
+| Browser | Modello | Peso | Licenza |
+| --- | --- | --- | --- |
+| Con WebGPU e fp16 (Chrome su Windows con scheda dedicata) | BiRefNet lite, qualità alta, adatto a qualsiasi soggetto | circa 115 MB | MIT |
+| Senza WebGPU | MODNet, più leggero e **pensato per le persone**: sugli altri soggetti è meno preciso | circa 26 MB | Apache-2.0 |
+
+I pesi si scaricano da Hugging Face **solo la prima volta** (viene richiesto soltanto il file del modello, mai le tue immagini) e restano nella cache del browser. Scelta, licenze e prove sono in `docs/cutout-model.md`.
+
+Perché due modelli: BiRefNet su WASM esaurisce la memoria (`std::bad_alloc`) e il suo ingresso è fisso a 1024 px, quindi non ha un ripiego senza GPU.
 
 ## Limiti da conoscere
 
+- **Il percorso con WebGPU e BiRefNet non è stato provato in questo ambiente** (mancava una GPU). Le prove con il modello vero sono state fatte sul modello leggero (MODNet, WASM). Vanno verificate su Chrome con la scheda grafica, in particolare memoria video, tempi e qualità su pelo e capelli.
+- **Il ritocco non sopravvive alla pagina:** se la ricarichi o togli la riga dalla lista, le modifiche si perdono.
 - **Profilo colore:** il browser converte i colori in sRGB, quindi il profilo ICC originale (per esempio Adobe RGB o Display P3) non viene conservato. Per una stampa con colori calibrati può contare. Lo dice anche una nota nell'interfaccia.
 - **Dimensioni massime:** al massimo 16000 px per lato e 200 megapixel in uscita. Se la richiesta li supera, la riga mostra un errore con un suggerimento (per esempio `Prova con 2x` o `larghezza massima 16000 px`).
 - **ZIP grandi:** sopra circa 1,5 GB l'app non crea lo ZIP e invita a scaricare i file singolarmente o a gruppi più piccoli, perché in memoria non è affidabile.
@@ -46,7 +69,13 @@ npm install
 npm run build
 ```
 
-Il build (`build.mjs`, esbuild) impacchetta codice, stile, font Nunito e libheif in un solo `dist/index.html` di circa 2 MB, senza richieste di rete.
+Il build (`build.mjs`, esbuild) produce:
+- `dist/index.html`: app, stile, font Nunito e libheif in un solo file di circa 2 MB (conversione e ingrandimento, senza richieste di rete);
+- `dist/cutout/worker.js` e `dist/cutout/ort/`: worker del ritaglio e file WASM di onnxruntime, serviti dal sito (nessuna CDN). Pesano circa 84 MB, ma ogni variante si scarica solo se serve.
+
+### Pubblicazione su Vercel
+
+Sito statico, nessun server. Nelle impostazioni del progetto: **Framework Preset** Other, **Build Command** `npm run build`, **Output Directory** `dist`, **Install Command** quello predefinito.
 
 ### Test
 
@@ -54,9 +83,15 @@ Il build (`build.mjs`, esbuild) impacchetta codice, stile, font Nunito e libheif
 npm test
 ```
 
-- **Unitari** (`tests/*.test.mjs`, `node --test`): scrittura dei DPI nel PNG, calcolo di dimensioni e limiti, nomi dei file, guardia sullo ZIP.
-- **End-to-end** (`tests/e2e/*.spec.mjs`): aprono `dist/index.html` da `file://` in Chromium con Playwright e provano decodifica, ridimensionamento (anche trasparenza e orientamento EXIF), batch, ZIP, limiti e assenza di richieste di rete. Playwright deve essere risolvibile da Node (per esempio `npm i -D playwright` e Chromium installato): non è ancora tra le `devDependencies`.
+- **Unitari** (`tests/*.test.mjs`, `node --test`): DPI nel PNG, dimensioni e limiti, nomi dei file, guardia sullo ZIP, maschera e pennello, rifinitura dei bordi, configurazione dei modelli.
+- **End-to-end** (`tests/e2e/*.spec.mjs`): aprono l'app in Chromium con Playwright, da `file://` e da un server locale. Provano decodifica, ridimensionamento, batch, ZIP, limiti, assenza di richieste di rete, composizione del ritaglio (aloni, trasparenza, nitidezza dopo l'ingrandimento), flusso del ritaglio, caricamento del modello (rete bloccata, nuovo tentativo) ed editor. Nei test il modello è sostituito da un segmentatore finto: nessun download. Playwright deve essere risolvibile da Node (per esempio `npm i -D playwright` e Chromium installato): non è ancora tra le `devDependencies`.
 - Le immagini di prova sono in `tests/fixtures`. Si rigenerano con `python3 tests/make-fixtures.py` (richiede Pillow). Se aggiungi `tests/fixtures/sample.heic` viene eseguito anche il test sulla vera decodifica HEIC.
+
+```bash
+npm run test:model
+```
+
+Prova con il **modello vero** (scarica i pesi da Hugging Face, serve rete): ritratto di prova, dal segmentatore fino al PNG scaricato dall'app. Non fa parte di `npm test`. Senza WebGPU parte il modello leggero.
 
 ### Struttura
 
@@ -67,13 +102,19 @@ npm test
 | `src/png.js` | Codifica PNG e scrittura dei 300 DPI (chunk `pHYs`) |
 | `src/plan.js` | Dimensioni di destinazione, limiti, nomi dei file |
 | `src/zip.js` | ZIP con `fflate` e guardia sulla dimensione |
+| `src/cutout/mask.js` | Maschera, pennello, cronologia (annulla e ripeti) |
+| `src/cutout/refine.js` | Filtro guidato, curva di nitidezza, pulizia dei colori sul bordo |
+| `src/cutout/compose.js` | Ritaglio alla risoluzione dell'originale, nitidezza dopo l'ingrandimento, anteprima su sfondi |
+| `src/cutout/segmenter.js`, `workerSegmenter.js`, `worker.js`, `model-config.js` | Segmentatore: scelta del modello, worker, download e cache dei pesi |
+| `src/cutout/editor.js` | Editor a pennello con zoom e anteprima |
 | `src/ui.js`, `src/main.js` | Interfaccia e flusso |
 | `src/template.html`, `src/app.css`, `src/calm-theme.css` | Pagina e stile |
 
-Le decisioni di progetto sono in `docs/superpowers/specs/` e il piano di implementazione in `docs/superpowers/plans/`.
+Le decisioni di progetto sono in `docs/superpowers/specs/` e i piani di implementazione in `docs/superpowers/plans/`.
 
 ## Crediti e licenza
 
 - Aspetto: base del **Calm theme** di Fabio Zagaria con palette rosa e viola, font [Nunito](https://fonts.google.com/specimen/Nunito) (licenza OFL).
-- Librerie: [pica](https://github.com/nodeca/pica), [libheif-js](https://github.com/catdad-experiments/libheif-js), [fflate](https://github.com/101arrowz/fflate), [esbuild](https://esbuild.github.io/).
-- Licenza: MIT, vedi `LICENSE`.
+- Librerie: [pica](https://github.com/nodeca/pica), [libheif-js](https://github.com/catdad-experiments/libheif-js), [fflate](https://github.com/101arrowz/fflate), [esbuild](https://esbuild.github.io/), [transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0) con [onnxruntime-web](https://github.com/microsoft/onnxruntime) (MIT).
+- Modelli: [BiRefNet lite](https://huggingface.co/onnx-community/BiRefNet_lite-ONNX) (MIT) e [MODNet](https://huggingface.co/Xenova/modnet) (Apache-2.0).
+- Licenza di questo progetto: MIT, vedi `LICENSE`.

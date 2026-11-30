@@ -2,3 +2,4 @@ node_modules
 dist
 .superpowers
 tests/fixtures/*.heic
+preview

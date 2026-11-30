@@ -4,9 +4,10 @@ import path from 'node:path';
 const require = createRequire(import.meta.url);
 export const { chromium } = require('playwright');
 export const DIST = pathToFileURL(path.resolve('dist/index.html')).href;
-export async function openApp(opts = {}) {
+export async function openApp(opts = {}, { initScript } = {}) {
   const browser = await chromium.launch();
   const context = await browser.newContext(opts);
+  if (initScript) await context.addInitScript(initScript);
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   const external = [];
