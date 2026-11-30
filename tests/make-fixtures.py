@@ -30,4 +30,5 @@ f1.save(os.path.join(out, "anim.gif"), save_all=True, append_images=[f2], durati
 random.seed(1)
 open(os.path.join(out, "rotto.jpg"), "wb").write(bytes(random.randrange(256) for _ in range(500)))
 Image.new("RGB", (6000, 4000), (200, 120, 200)).save(os.path.join(out, "big.png"), optimize=True)
+Image.new("RGB", (400, 300), (30, 160, 90)).save(os.path.join(out, "medium.png"))
 print("fixtures ok")
