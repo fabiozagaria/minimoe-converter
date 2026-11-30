@@ -40,17 +40,20 @@ Il ritaglio usa `transformers.js` con onnxruntime nel browser. Il modello dipend
 
 | Browser | Modello | Peso | Licenza |
 | --- | --- | --- | --- |
-| Con WebGPU e fp16 (Chrome su Windows con scheda dedicata) | BiRefNet lite, qualità alta, adatto a qualsiasi soggetto | circa 115 MB | MIT |
+| Con WebGPU e fp16 (Chrome su Windows con scheda dedicata) | BiRefNet lite riscritto per WebGPU ([jiabins0303](https://huggingface.co/jiabins0303/birefnet-lite-1024-webgpu)), qualità alta, adatto a qualsiasi soggetto | circa 115 MB | MIT |
 | Senza WebGPU | MODNet, più leggero e **pensato per le persone**: sugli altri soggetti è meno preciso | circa 26 MB | Apache-2.0 |
 
 I pesi si scaricano da Hugging Face **solo la prima volta** (viene richiesto soltanto il file del modello, mai le tue immagini) e restano nella cache del browser. Scelta, licenze e prove sono in `docs/cutout-model.md`.
 
-Perché due modelli: BiRefNet su WASM esaurisce la memoria (`std::bad_alloc`) e il suo ingresso è fisso a 1024 px, quindi non ha un ripiego senza GPU.
+Perché due modelli: BiRefNet su WASM esaurisce la memoria (`std::bad_alloc`) e il suo ingresso è fisso a 1024 px, quindi senza GPU non gira. E la versione **ufficiale** di BiRefNet, su WebGPU, ha fallito sul computer di Martina (`Too many storage buffers in shader`): per questo si usa una versione riscritta per WebGPU, fissata a un commit preciso (sono pesi di terzi, con licenza MIT).
+
+Se il modello di qualità non regge su un computer, Minimoe passa **da solo** a quello leggero, lo dice e se lo ricorda per la volta dopo. Per riprovare quello di qualità basta cancellare i dati del sito dal browser.
 
 ## Limiti da conoscere
 
-- **Il percorso con WebGPU e BiRefNet non è stato provato in questo ambiente** (mancava una GPU). Le prove con il modello vero sono state fatte sul modello leggero (MODNet, WASM). Vanno verificate su Chrome con la scheda grafica, in particolare memoria video, tempi e qualità su pelo e capelli.
-- **Il ritocco non sopravvive alla pagina:** se la ricarichi o togli la riga dalla lista, le modifiche si perdono.
+- **Il modello di qualità su WebGPU non è stato provato da me su una GPU.** La versione ufficiale ha fallito sul computer di Martina; quella riscritta per WebGPU, che la sostituisce, va riprovata lì (memoria video, tempi, qualità su pelo e capelli). Le prove con il modello vero fatte in sviluppo sono sul modello leggero (MODNet, WASM).
+- **Il ritocco non sopravvive alla pagina:** se la ricarichi o togli la riga dalla lista, le modifiche si perdono. Premendo di nuovo **Converti** dopo un ritocco, Minimoe chiede conferma prima di rifare tutto.
+- **Immagini con ombre o vetri semitrasparenti:** il ritaglio le conserva, ma in quel caso i bordi dopo l'ingrandimento non vengono riaffilati.
 - **Profilo colore:** il browser converte i colori in sRGB, quindi il profilo ICC originale (per esempio Adobe RGB o Display P3) non viene conservato. Per una stampa con colori calibrati può contare. Lo dice anche una nota nell'interfaccia.
 - **Dimensioni massime:** al massimo 16000 px per lato e 200 megapixel in uscita. Se la richiesta li supera, la riga mostra un errore con un suggerimento (per esempio `Prova con 2x` o `larghezza massima 16000 px`).
 - **ZIP grandi:** sopra circa 1,5 GB l'app non crea lo ZIP e invita a scaricare i file singolarmente o a gruppi più piccoli, perché in memoria non è affidabile.

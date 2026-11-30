@@ -90,3 +90,19 @@ test('cutout off: behaves as before (no review mark, segmenter never called)', a
     assert.equal(await page.evaluate(() => window.__segCalls.length), 0);
   } finally { await browser.close(); }
 });
+
+test('a source with a soft shadow keeps it through the whole export (alpha about 102, colour black)', async () => {
+  const { browser, page } = await convert('full', [await fx('shadow.png', 'shadow.png', 'image/png')]);
+  try {
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.row__download').first().click()]);
+    const buf = await readFile(await dl.path());
+    const px = await page.evaluate(async (b64) => {
+      const bmp = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))]));
+      const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+      const x = c.getContext('2d'); x.drawImage(bmp, 0, 0);
+      return Array.from(x.getImageData(Math.floor(bmp.width * 0.1), Math.floor(bmp.height * 0.5), 1, 1).data);
+    }, buf.toString('base64'));
+    assert.ok(px[3] >= 98 && px[3] <= 106, `shadow alpha ${px[3]}`);
+    assert.ok(px.slice(0, 3).every((v) => v <= 10), `shadow colour ${px}`);
+  } finally { await browser.close(); }
+});

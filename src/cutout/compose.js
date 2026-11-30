@@ -1,4 +1,4 @@
-import { createMask, resizeMask } from './mask.js';
+import { resizeMask } from './mask.js';
 import { guidedFilter, sharpenMask, decontaminate } from './refine.js';
 
 // Il filtro guidato alloca molti array grandi quanto l'immagine: sopra questo lato lavora a risoluzione ridotta.
@@ -35,16 +35,24 @@ export async function composeCutout(source, mask) {
   const h = Math.max(1, Math.round(H * scale));
   const small = scale < 1 ? readPixels(source, w, h) : full;
 
+  // `refined` è solo la maschera del modello; l'alpha che l'immagine aveva già entra in `decontaminate` come `base`.
   const refined = sharpenMask(
     guidedFilter(small, resizeMask(mask, w, h), Math.max(2, Math.round(Math.max(w, h) / 300)), 1e-3),
   );
-  const eff = createMask(w, h);
-  for (let i = 0; i < eff.data.length; i++) eff.data[i] = Math.min(refined.data[i], small.data[i * 4 + 3]);
-  const cleaned = decontaminate(small, eff, Math.max(4, Math.round(Math.max(w, h) / 250)));
-  if (scale === 1) return canvasFrom(cleaned);
+  const baseSmall = new Uint8ClampedArray(w * h);
+  for (let i = 0; i < baseSmall.length; i++) baseSmall[i] = small.data[i * 4 + 3];
+  const cleaned = decontaminate(small, refined, Math.max(4, Math.round(Math.max(w, h) / 250)), baseSmall);
+
+  // Ombre e vetri: alpha già intermedia nell'originale. Chi chiama non deve riaffilarla con sharpenAlpha.
+  let softAlpha = false;
+  for (let i = 3; i < full.data.length; i += 4) {
+    if (full.data[i] > 0 && full.data[i] < 255) { softAlpha = true; break; }
+  }
+  const finish = (canvas) => Object.assign(canvas, { softAlpha });
+  if (scale === 1) return finish(canvasFrom(cleaned));
 
   // Sorgente più grande della risoluzione di lavoro: maschera e colori del bordo tornano a piena risoluzione.
-  const maskFull = sharpenMask(resizeMask(eff, W, H));
+  const maskFull = sharpenMask(resizeMask(refined, W, H));
   const opaque = new Uint8ClampedArray(cleaned.data);
   for (let i = 3; i < opaque.length; i += 4) opaque[i] = 255;
   const colours = readPixels(canvasFrom({ width: w, height: h, data: opaque }), W, H);
@@ -57,7 +65,7 @@ export async function composeCutout(source, mask) {
     }
     out[i * 4 + 3] = Math.min(out[i * 4 + 3], maskFull.data[i]);
   }
-  return canvasFrom(full);
+  return finish(canvasFrom(full));
 }
 
 // Dopo l'ingrandimento l'alpha torna morbida: la stessa curva dei mezzi toni la rende di nuovo netta.

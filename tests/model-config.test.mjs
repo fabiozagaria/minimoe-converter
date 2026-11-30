@@ -24,3 +24,14 @@ test('fallback model (no WebGPU) is permissive, small and its source matches its
   assert.ok(FALLBACK_MODEL.sizeMB > 0 && FALLBACK_MODEL.sizeMB <= 150);
   assert.ok(FALLBACK_MODEL.source.endsWith(FALLBACK_MODEL.id));
 });
+
+test('both models are pinned to an exact commit (no silent changes to third-party weights)', () => {
+  assert.match(MODEL.revision, /^[0-9a-f]{40}$/);
+  assert.match(FALLBACK_MODEL.revision, /^[0-9a-f]{40}$/);
+});
+
+test('the WebGPU model is the WebGPU-ready BiRefNet export (the stock one fails on 17 storage buffers)', () => {
+  assert.equal(MODEL.id, 'jiabins0303/birefnet-lite-1024-webgpu');
+  assert.equal(MODEL.fileName, 'model_fp16');
+  assert.equal(MODEL.dtype, 'fp32'); // il file è già fp16: dtype fp32 evita che la libreria aggiunga un suffisso
+});
