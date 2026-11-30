@@ -1,0 +1,19 @@
+{
+  "name": "image-to-png-hd",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test:unit": "node --test tests/*.test.mjs",
+    "test:e2e": "npm run build && node --test tests/e2e/*.spec.mjs",
+    "test": "npm run test:unit && npm run test:e2e"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "^5.3.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.3",
+    "libheif-js": "^1.23.5",
+    "pica": "^10.0.3"
+  }
+}

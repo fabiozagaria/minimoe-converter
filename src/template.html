@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimoe</title>
+<style>/*__CSS__*/</style>
+</head>
+<body class="calm">
+<main class="app">
+  <header class="hero">
+    <span class="hero__bow" aria-hidden="true">🎀</span>
+    <h1>Minimoe</h1>
+    <p>Trasforma le tue immagini in PNG ad alta definizione ✨<br>Tutto resta sul tuo computer, niente viene caricato online 💗</p>
+  </header>
+
+  <section id="dropzone" class="calm-card dropzone" aria-label="Area di caricamento">
+    <div class="calm-card__body dropzone__body">
+      <span class="dropzone__icon" aria-hidden="true">🌷</span>
+      <p class="dropzone__title">Trascina qui le tue immagini</p>
+      <p class="calm-muted">JPG, PNG, WebP, HEIC, BMP e GIF, anche tante insieme</p>
+      <label class="calm-btn calm-btn--primary" for="file-input">Scegli le immagini</label>
+      <input id="file-input" class="calm-visually-hidden" type="file" multiple accept="image/*,.heic,.heif">
+    </div>
+  </section>
+
+  <section class="calm-card" aria-label="Opzioni">
+    <div class="calm-card__body options">
+      <label class="calm-field">Ingrandimento
+        <select id="mode" class="calm-input">
+          <option value="2">2x (il doppio)</option>
+          <option value="3">3x</option>
+          <option value="4">4x</option>
+          <option value="width">Larghezza precisa</option>
+        </select>
+      </label>
+      <label class="calm-field" id="width-field" hidden>Larghezza in px
+        <input id="width" class="calm-input" type="number" min="1" step="1" value="1920" inputmode="numeric">
+      </label>
+      <label class="calm-field"><span class="field__head">Nitidezza <span id="sharpen-value" class="calm-chip">20</span></span>
+        <input id="sharpen" type="range" min="0" max="100" value="20">
+      </label>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button id="convert" type="button" class="calm-btn calm-btn--primary">Converti in PNG HD</button>
+    <button id="download-all" type="button" class="calm-btn calm-btn--secondary">Scarica tutto (ZIP)</button>
+    <button id="clear" type="button" class="calm-btn calm-btn--text">Svuota la lista</button>
+  </div>
+
+  <p id="notice" class="calm-alert calm-alert--danger" role="alert" hidden></p>
+
+  <ul id="list" class="list" aria-live="polite"></ul>
+
+  <p id="icc-note" class="calm-alert">I colori vengono salvati in sRGB: il profilo colore originale (per esempio Adobe RGB o Display P3) non viene conservato. Le GIF animate diventano un PNG del primo fotogramma. Le foto escono a 300 DPI.</p>
+</main>
+
+<dialog id="confirm-clear" class="calm-dialog">
+  <div class="calm-dialog__body">
+    <h2>Svuotare la lista?</h2>
+    <p class="calm-muted">Le immagini già convertite non saranno più scaricabili da qui.</p>
+  </div>
+  <div class="calm-dialog__actions">
+    <button id="confirm-clear-no" type="button" class="calm-btn calm-btn--text">Tienila</button>
+    <button id="confirm-clear-yes" type="button" class="calm-btn calm-btn--danger">Svuota</button>
+  </div>
+</dialog>
+<script>/*__JS__*/</script>
+</body>
+</html>

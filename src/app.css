@@ -1,0 +1,170 @@
+@font-face {
+  font-family: "Nunito Variable";
+  src: url("../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+/* ---- Palette Minimoe: rosa e viola. Cambia solo le variabili del Calm theme. ---- */
+:root, :root[data-theme="light"] {
+  --calm-page: #fdf3fa;
+  --calm-surface: #ffffff;
+  --calm-surface-soft: #fef8fc;
+  --calm-surface-hover: #fbe8f5;
+  --calm-surface-selected: #ffffff;
+  --calm-chip: #f6e6fb;
+  --calm-ink: #3b2248;
+  --calm-body: #654a74;
+  --calm-muted: #795b89;
+  --calm-line: #f2dff0;
+  --calm-line-soft: #f6e8f4;
+  --calm-line-strong: #e3c2e0;
+  --calm-field-line: #e6cbe6;
+  --calm-accent: #a63fb4;
+  --calm-accent-strong: #7e2b8f;
+  --calm-accent-soft: #f7e6fb;
+  --calm-accent-line: #e2b4ea;
+  --calm-on-accent: #ffffff;
+  --calm-accent-hover: #8f3299;
+  --calm-focus: #c25bc9;
+  --calm-attention: #8f5a2d;
+  --calm-attention-soft: #fff4ea;
+  --calm-attention-line: #f3d9bf;
+  --calm-danger: #b03a5b;
+  --calm-danger-soft: #fff0f4;
+  --calm-danger-line: #f1c4d1;
+  --calm-good: #2f7a5c;
+  --calm-tint-1: #f4edfc; --calm-tint-1-tag: #e6d8f8; --calm-tint-1-ink: #5a2f8a;
+  --calm-tint-2: #fdeef6; --calm-tint-2-tag: #f9d7ea; --calm-tint-2-ink: #8a2a63;
+  --calm-tint-3: #fff3ea; --calm-tint-3-tag: #fde0c8; --calm-tint-3-ink: #8a4a1c;
+  --calm-shadow-sm: 0 1px 2px rgb(110 40 120 / .05), 0 8px 22px rgb(166 63 180 / .09);
+  --calm-shadow-md: 0 2px 4px rgb(110 40 120 / .06), 0 18px 40px rgb(166 63 180 / .18);
+  --calm-backdrop: rgb(40 16 52 / .45);
+  --mm-grad-from: #b8399f;
+  --mm-grad-to: #8a35b4;
+  --mm-glow: radial-gradient(60rem 30rem at 15% -10%, #ffd9ef 0%, transparent 60%), radial-gradient(50rem 30rem at 95% 0%, #e7d7ff 0%, transparent 55%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --calm-page: #1c1224;
+    --calm-surface: #291a35;
+    --calm-surface-soft: #301f3d;
+    --calm-surface-hover: #3a2749;
+    --calm-surface-selected: #3a2749;
+    --calm-chip: #3b2849;
+    --calm-ink: #f8eafc;
+    --calm-body: #dcc5e6;
+    --calm-muted: #b99bc9;
+    --calm-line: #43304f;
+    --calm-line-soft: #382743;
+    --calm-line-strong: #5d4570;
+    --calm-field-line: #58406a;
+    --calm-accent: #f0a3e2;
+    --calm-accent-strong: #f7c2ee;
+    --calm-accent-soft: #3e2850;
+    --calm-accent-line: #6d4a85;
+    --calm-on-accent: #2a1233;
+    --calm-accent-hover: #f7bbec;
+    --calm-focus: #f0a3e2;
+    --calm-attention: #e8bf8f;
+    --calm-attention-soft: #33271c;
+    --calm-attention-line: #5a4529;
+    --calm-danger: #f2a6b8;
+    --calm-danger-soft: #38202a;
+    --calm-danger-line: #66384a;
+    --calm-good: #a5d8bd;
+    --calm-tint-1: #2b2040; --calm-tint-1-tag: #3d2d5c; --calm-tint-1-ink: #d9c6f7;
+    --calm-tint-2: #35203a; --calm-tint-2-tag: #4d2c52; --calm-tint-2-ink: #f6c7e6;
+    --calm-tint-3: #352719; --calm-tint-3-tag: #503a22; --calm-tint-3-ink: #f2cba3;
+    --calm-shadow-sm: 0 1px 2px rgb(0 0 0 / .3), 0 8px 22px rgb(0 0 0 / .25);
+    --calm-shadow-md: 0 2px 4px rgb(0 0 0 / .35), 0 18px 40px rgb(0 0 0 / .45);
+    --mm-grad-from: #f0a3e2;
+    --mm-grad-to: #c9a6f7;
+    --mm-glow: radial-gradient(60rem 30rem at 15% -10%, #3d1f4a 0%, transparent 60%), radial-gradient(50rem 30rem at 95% 0%, #2d2150 0%, transparent 55%);
+  }
+}
+:root[data-theme="dark"] {
+  --calm-page: #1c1224; --calm-surface: #291a35; --calm-surface-soft: #301f3d; --calm-surface-hover: #3a2749;
+  --calm-surface-selected: #3a2749; --calm-chip: #3b2849; --calm-ink: #f8eafc; --calm-body: #dcc5e6; --calm-muted: #b99bc9;
+  --calm-line: #43304f; --calm-line-soft: #382743; --calm-line-strong: #5d4570; --calm-field-line: #58406a;
+  --calm-accent: #f0a3e2; --calm-accent-strong: #f7c2ee; --calm-accent-soft: #3e2850; --calm-accent-line: #6d4a85;
+  --calm-on-accent: #2a1233; --calm-accent-hover: #f7bbec; --calm-focus: #f0a3e2;
+  --calm-attention: #e8bf8f; --calm-attention-soft: #33271c; --calm-attention-line: #5a4529;
+  --calm-danger: #f2a6b8; --calm-danger-soft: #38202a; --calm-danger-line: #66384a; --calm-good: #a5d8bd;
+  --calm-tint-1: #2b2040; --calm-tint-1-tag: #3d2d5c; --calm-tint-1-ink: #d9c6f7;
+  --calm-tint-2: #35203a; --calm-tint-2-tag: #4d2c52; --calm-tint-2-ink: #f6c7e6;
+  --calm-tint-3: #352719; --calm-tint-3-tag: #503a22; --calm-tint-3-ink: #f2cba3;
+  --calm-shadow-sm: 0 1px 2px rgb(0 0 0 / .3), 0 8px 22px rgb(0 0 0 / .25);
+  --calm-shadow-md: 0 2px 4px rgb(0 0 0 / .35), 0 18px 40px rgb(0 0 0 / .45);
+  --mm-grad-from: #f0a3e2; --mm-grad-to: #c9a6f7;
+  --mm-glow: radial-gradient(60rem 30rem at 15% -10%, #3d1f4a 0%, transparent 60%), radial-gradient(50rem 30rem at 95% 0%, #2d2150 0%, transparent 55%);
+  color-scheme: dark;
+}
+
+/* ---- Layout ---- */
+[hidden] { display: none !important; }
+body.calm { background: var(--mm-glow), var(--calm-page); background-attachment: fixed; min-height: 100vh; }
+.app { max-width: 820px; margin: 0 auto; padding: 36px 20px 72px; display: flex; flex-direction: column; gap: 22px; }
+
+.hero { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding-bottom: 6px; }
+.hero__bow { font-size: 40px; line-height: 1; }
+.hero h1 {
+  font-size: 44px; letter-spacing: -.02em; font-weight: 800;
+  background: linear-gradient(120deg, var(--mm-grad-from), var(--mm-grad-to));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero p { color: var(--calm-body); max-width: 34rem; }
+
+.calm-btn--primary { background: linear-gradient(135deg, var(--mm-grad-from), var(--mm-grad-to)); }
+.calm-btn--primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--mm-grad-from), var(--mm-grad-to)); filter: brightness(1.07); }
+.calm-btn, .calm-card { border-radius: 16px; }
+label.calm-btn { display: inline-flex; align-items: center; justify-content: center; }
+
+/* ---- Area di caricamento ---- */
+.dropzone {
+  border: 2px dashed var(--calm-accent-line);
+  background: linear-gradient(160deg, var(--calm-surface), var(--calm-accent-soft));
+  border-radius: 26px;
+  transition: transform .2s var(--calm-ease), border-color .16s ease, box-shadow .2s ease;
+}
+.dropzone--over { transform: scale(1.015); border-color: var(--calm-accent); box-shadow: var(--calm-shadow-md); }
+.dropzone__body { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 34px 22px; }
+.dropzone__icon { font-size: 34px; line-height: 1; }
+.dropzone__title { font-size: 19px; font-weight: 750; color: var(--calm-ink); }
+.dropzone__body .calm-btn { margin-top: 8px; }
+.dropzone:focus-within { border-color: var(--calm-focus); }
+
+/* ---- Opzioni e azioni ---- */
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; align-items: start; }
+.field__head { display: flex; align-items: center; gap: 8px; min-height: 20px; }
+.options input[type="range"] { width: 100%; accent-color: var(--calm-accent); height: 44px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.actions .calm-btn--text { margin-left: auto; }
+
+/* ---- Elenco ---- */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 14px 18px; border-radius: 18px; background: var(--calm-surface);
+  border: 1px solid var(--calm-line-soft); box-shadow: var(--calm-shadow-sm);
+}
+.row[data-status="done"] { background: var(--calm-tint-2); }
+.row[data-status="working"] { background: var(--calm-tint-1); }
+.row[data-status="error"] { background: var(--calm-danger-soft); border-color: var(--calm-danger-line); }
+.row__text { display: flex; flex-direction: column; min-width: 0; }
+.row__name { font-weight: 750; overflow-wrap: anywhere; }
+.row__info { font-size: 13px; }
+.row[data-status="error"] .row__info { color: var(--calm-danger); }
+.row__download { flex: none; }
+
+#icc-note { font-size: 13px; background: var(--calm-surface-soft); }
+.calm-dialog h2 { margin-bottom: 6px; }
+
+@media (max-width: 560px) {
+  .hero h1 { font-size: 36px; }
+  .actions .calm-btn--text { margin-left: 0; }
+}
+
+/* Il Calm theme ha `.calm button { font: inherit }`, che annulla il grassetto di .calm-btn sui <button>. */
+.calm .calm-btn { font-weight: 700; }
+.calm .calm-btn--text { font-weight: 600; }
