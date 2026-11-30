@@ -11,15 +11,20 @@ const settled = (page) => page.waitForFunction(() => document.querySelectorAll('
   && ![...document.querySelectorAll('.row')].some((r) => ['pending', 'working'].includes(r.dataset.status)), null, { timeout: 60000 });
 
 // medium.png: 400x300 verde pieno; il segmentatore finto ritaglia il rettangolo centrale (x 100..299, y 75..224).
-async function setup() {
-  const app = await openApp({ acceptDownloads: true }, { initScript: fakeSegmenterScript('center') });
+// Conta le codifiche PNG (canvas.toBlob): serve a vedere quante volte viene rigenerato un file.
+const COUNT_BLOBS = `(() => { window.__blobCalls = 0; const o = HTMLCanvasElement.prototype.toBlob;
+  HTMLCanvasElement.prototype.toBlob = function (...a) { window.__blobCalls++; return o.apply(this, a); }; })();`;
+
+async function setup({ file = 'medium.png', viewport, openEditor = true } = {}) {
+  const app = await openApp({ acceptDownloads: true, ...(viewport ? { viewport } : {}) }, { initScript: fakeSegmenterScript('center') + COUNT_BLOBS });
   try {
     const { page } = app;
-    await page.setInputFiles('#file-input', [{ name: 'medium.png', mimeType: 'image/png', buffer: await readFile('tests/fixtures/medium.png') }]);
+    await page.setInputFiles('#file-input', [{ name: file, mimeType: 'image/png', buffer: await readFile(`tests/fixtures/${file}`) }]);
     await page.selectOption('#mode', '2');
     await page.check('#cutout');
     await page.click('#convert');
     await settled(page);
+    if (!openEditor) return app;
     await page.click('.row__ritocca');
     await page.locator('#editor[open]').waitFor();
     await page.click('[data-color="#ff5ea8"]');
@@ -141,5 +146,51 @@ test('Esc without changes closes the editor straight away', async () => {
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('#editor[open]'));
     assert.equal(await page.locator('#confirm-discard[open]').count(), 0);
+  } finally { await browser.close(); }
+});
+
+for (const [file, ratio] of [['portrait.png', 300 / 600], ['medium.png', 400 / 300]]) {
+  test(`the preview keeps the image proportions on a 1366x768 screen (${file})`, async () => {
+    const { browser, page } = await setup({ file, viewport: { width: 1366, height: 768 } });
+    try {
+      const box = await page.locator('#editor-canvas').boundingBox();
+      assert.ok(Math.abs(box.width / box.height - ratio) / ratio < 0.03, `ratio ${box.width / box.height}, expected ${ratio}`);
+      assert.ok(box.height <= 768, `canvas ${box.height}px high on a 768 px screen`);
+    } finally { await browser.close(); }
+  });
+}
+
+test('double-clicking Ritocca opens one editor session and one export; Converti is off while editing', async () => {
+  const { browser, page } = await setup({ openEditor: false });
+  try {
+    const baseline = await page.evaluate(() => window.__blobCalls);
+    await page.dblclick('.row__ritocca');
+    await page.locator('#editor[open]').waitFor();
+    assert.equal(await page.locator('#editor[open]').count(), 1);
+    assert.equal(await page.locator('#convert').isDisabled(), true, 'Converti must be disabled while the editor is open');
+    await stroke(page, 200, 150);
+    await page.click('#editor-apply');
+    await page.waitForFunction(() => !document.querySelector('#editor[open]') && document.querySelector('.row')?.dataset.status === 'done');
+    await page.waitForTimeout(300);
+    assert.equal((await page.evaluate(() => window.__blobCalls)) - baseline, 1, 'exactly one PNG encode for one Applica');
+  } finally { await browser.close(); }
+});
+
+test('Converti after hand retouching asks first; keeping preserves the edit, redoing discards it', async () => {
+  const { browser, page } = await setup();
+  try {
+    await stroke(page, 200, 150);
+    await page.click('#editor-apply');
+    await page.waitForFunction(() => !document.querySelector('#editor[open]') && document.querySelector('.row')?.dataset.status === 'done');
+    await page.click('#convert');
+    await page.locator('#confirm-redo[open]').waitFor();
+    await page.click('#redo-no');
+    await page.waitForFunction(() => !document.querySelector('#confirm-redo[open]'));
+    assert.equal((await downloadAlpha(page, 0.5, 0.5)).alpha, 0, 'the retouched centre must still be transparent');
+    await page.click('#convert');
+    await page.locator('#confirm-redo[open]').waitFor();
+    await page.click('#redo-yes');
+    await settled(page);
+    assert.equal((await downloadAlpha(page, 0.5, 0.5)).alpha, 255, 'redoing everything restores the model cutout');
   } finally { await browser.close(); }
 });

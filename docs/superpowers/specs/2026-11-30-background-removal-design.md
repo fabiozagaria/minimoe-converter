@@ -99,3 +99,7 @@ Decisioni che ne derivano (mie, da verificare):
 ## Aggiornamento durante la realizzazione (Task 6)
 
 Il ripiego WASM con BiRefNet non funziona: l'inferenza finisce in `std::bad_alloc` e l'ingresso del modello è fisso a 1024 px (prova in `docs/cutout-model.md`). Quindi la decisione 7 cambia: **senza WebGPU (o senza fp16) si usa un modello leggero, MODNet (Apache-2.0, 26 MB), pensato per le persone e meno preciso sugli altri soggetti**, e l'interfaccia lo dice prima del download. Con WebGPU resta BiRefNet lite fp16. Questo ripiego è stato verificato con il modello vero; il percorso WebGPU no, perché qui non c'è una GPU.
+
+## Aggiornamento dopo la prova sul computer di Martina
+
+Sul suo computer (Chrome, Windows, RTX 3050) il modello ufficiale BiRefNet lite su WebGPU fallisce con `Too many storage buffers in shader. Current: 17, Max is 16`. Quindi: il modello principale diventa una versione riscritta per WebGPU (`jiabins0303/birefnet-lite-1024-webgpu`, MIT, fissata a un commit), e se anche questa non regge, o se la segmentazione fallisce per un motivo diverso dalla rete, l'app **passa da sola** al modello leggero su WASM e se lo ricorda. Dettagli e prove in `docs/cutout-model.md`.

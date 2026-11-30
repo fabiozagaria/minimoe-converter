@@ -17,6 +17,7 @@ const MASK_WORK_MAX = 2048;
 const $ = (id) => document.getElementById(id);
 const rows = [];
 let running = false;
+let editing = false; // l'editor del ritaglio è aperto (o si sta aprendo)
 
 function currentMode() {
   const mode = $('mode').value;
@@ -52,11 +53,16 @@ async function prepareSegmenter() {
       ? `Ritaglio con la scheda grafica (WebGPU). La prima volta scarico il modello (circa ${mb} MB), poi resta salvato nel browser.`
       : `Questo browser non usa la scheda grafica (WebGPU): uso un modello più leggero (WASM), pensato per le persone, quindi su altri soggetti sarà meno preciso. La prima volta scarico circa ${mb} MB, poi resta salvato nel browser.`);
   }
+  let fellBack = false;
+  segmenter.onFallback?.(() => {
+    fellBack = true;
+    showCutoutNote('La scheda grafica non ha retto il modello di qualità: passo a quello più leggero (pensato per le persone). La prossima volta partirò direttamente da quello.');
+  });
   segmenter.onProgress?.(({ loaded, total }) => {
     if (total) showCutoutNote(`Scarico il modello… ${Math.round((loaded / total) * 100)}%`);
   });
   await segmenter.ready();
-  if (info) showCutoutNote('Modello pronto ✨');
+  if (info && !fellBack) showCutoutNote('Modello pronto ✨');
   return segmenter;
 }
 
@@ -65,9 +71,10 @@ function refresh() {
   const modeOk = mode.type === 'factor' || (Number.isFinite(mode.value) && mode.value >= 1);
   $('width-field').hidden = $('mode').value !== 'width';
   $('sharpen-value').textContent = $('sharpen').value;
-  $('convert').disabled = running || rows.length === 0 || !modeOk;
-  $('clear').disabled = running || rows.length === 0;
-  $('download-all').disabled = running || !rows.some((r) => r.status === 'done');
+  const busy = running || editing;
+  $('convert').disabled = busy || rows.length === 0 || !modeOk;
+  $('clear').disabled = busy || rows.length === 0;
+  $('download-all').disabled = busy || !rows.some((r) => r.status === 'done');
   renderList($('list'), rows, (row) => downloadBlob(row.blob, row.outName), editRow);
 }
 
@@ -86,14 +93,17 @@ async function maskFor(bitmap, segmenter) {
 // Ritaglio (se richiesto), ingrandimento Lanczos, nitidezza dei bordi e PNG a 300 DPI.
 async function buildPng(row, bitmap, target, sharpen, withCutout) {
   let source = bitmap;
+  let soft = false;
   try {
     if (withCutout) {
       const cut = await composeCutout(bitmap, row.mask);
+      soft = cut.softAlpha;
       source = await createImageBitmap(cut);
       cut.width = cut.height = 0;
     }
     const canvas = await resizeBitmap(source, target, sharpen);
-    if (withCutout) sharpenAlpha(canvas);
+    // Se l'originale aveva già trasparenze morbide (ombre), riaffilare l'alpha le rovinerebbe.
+    if (withCutout && !soft) sharpenAlpha(canvas);
     row.blob = await canvasToPng(canvas, 300);
     canvas.width = canvas.height = 0;
     row.width = target.width;
@@ -133,8 +143,11 @@ async function convertOne(row, mode, sharpen, used, segmenter) {
 
 // Ritocca: apre l'editor sulla maschera della riga; con Applica rigenera il PNG sul posto (stesso nome).
 async function editRow(row) {
-  if (running || !row.mask) return;
+  if (running || editing || !row.mask) return;
+  editing = true;
+  refresh();
   let bitmap;
+  let rebuilding = false;
   try {
     bitmap = await decodeToBitmap(row.file);
     const result = await openEditor(row, bitmap);
@@ -146,23 +159,40 @@ async function editRow(row) {
       notify(limitMessage(mode, limits));
       return;
     }
-    running = true;
+    rebuilding = true;
     row.status = 'working';
     refresh();
     row.mask = result.mask;
     await buildPng(row, bitmap, target, Number($('sharpen').value) / 100, true);
     row.review = false;
+    row.edited = true; // Converti dovrà chiedere prima di rifare tutto e perdere questo ritocco
   } catch (err) {
     notify(err.message);
   } finally {
-    if (row.status === 'working') row.status = 'done';
+    if (rebuilding && row.status === 'working') row.status = 'done';
     bitmap?.close();
-    running = false;
+    editing = false;
     refresh();
   }
 }
 
+function confirmRedo(count) {
+  return new Promise((resolve) => {
+    const dialog = $('confirm-redo');
+    $('redo-count').textContent = count === 1 ? 'Hai ritoccato 1 immagine' : `Hai ritoccato ${count} immagini`;
+    const answer = (ok) => { dialog.onclose = null; if (dialog.open) dialog.close(); resolve(ok); };
+    $('redo-no').onclick = () => answer(false);
+    $('redo-yes').onclick = () => answer(true);
+    dialog.onclose = () => resolve(false); // Esc
+    dialog.showModal();
+  });
+}
+
 async function convertAll() {
+  if (running || editing) return;
+  const edited = rows.filter((r) => r.edited && r.status === 'done');
+  if (edited.length && !(await confirmRedo(edited.length))) return;
+  rows.forEach((r) => { r.edited = false; });
   running = true;
   const mode = currentMode();
   const sharpen = Number($('sharpen').value) / 100;

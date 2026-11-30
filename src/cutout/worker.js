@@ -13,6 +13,8 @@ self.onmessage = async ({ data }) => {
       segmenter = await pipeline('background-removal', data.modelId, {
         device: data.device,
         dtype: data.dtype,
+        revision: data.revision,
+        ...(data.fileName ? { model_file_name: data.fileName } : {}),
         progress_callback: (info) => {
           if (info.status === 'progress_total') {
             self.postMessage({ type: 'progress', loaded: info.loaded, total: info.total, progress: info.progress });

@@ -64,7 +64,7 @@ export function openEditor(row, source) {
     const cctx = cut.getContext('2d');
     canvas.width = w;
     canvas.height = h;
-    view.style.aspectRatio = `${w} / ${h}`;
+    view.style.setProperty('--ar', String(w / h));
 
     let bg = { type: 'checker' };
     let tool = 'erase';

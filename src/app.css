@@ -185,7 +185,7 @@ label.calm-btn { display: inline-flex; align-items: center; justify-content: cen
 .editor__sep { width: 1px; align-self: stretch; background: var(--calm-line); margin: 0 4px; }
 .editor__sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
 .editor__sliders input[type="range"] { width: 100%; accent-color: var(--calm-accent); }
-.editor__view { position: relative; overflow: hidden; width: min(100%, 70vh * 1.5); max-height: 70vh; margin: 0 auto; border-radius: 16px; border: 1px solid var(--calm-line); background: var(--calm-surface-soft); }
+.editor__view { flex: none; position: relative; overflow: hidden; aspect-ratio: var(--ar, 1.5); width: min(100%, calc(70vh * var(--ar, 1.5))); margin: 0 auto; border-radius: 16px; border: 1px solid var(--calm-line); background: var(--calm-surface-soft); }
 .editor__stage { transform-origin: 0 0; width: 100%; height: 100%; }
 .editor__stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 .editor__swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

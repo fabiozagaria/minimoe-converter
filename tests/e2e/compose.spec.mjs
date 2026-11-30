@@ -27,8 +27,9 @@ test('square cutout: opaque inside, transparent outside, no blue fringe on the e
     const at = (x, y) => Array.from(d.slice((y * 40 + x) * 4, (y * 40 + x) * 4 + 4));
     let worstBlue = 0;
     for (let i = 0; i < 40 * 40; i++) if (d[i * 4 + 3] > 0) worstBlue = Math.max(worstBlue, d[i * 4 + 2]);
-    return { center: at(20, 20), corner: at(1, 1), worstBlue };
+    return { center: at(20, 20), corner: at(1, 1), worstBlue, soft: out.softAlpha };
   }, SQUARE);
+  assert.equal(r.soft, false, 'a source with only 0/255 alpha has no soft alpha');
   assert.equal(r.center[3], 255);
   assert.equal(r.corner[3], 0);
   assert.ok(r.worstBlue <= 40, `blue fringe ${r.worstBlue}`);
@@ -94,4 +95,20 @@ test('large source (above the 3072 px working size): same result, no blue fringe
   assert.equal(r.center, 255);
   assert.equal(r.corner, 0);
   assert.ok(r.worstBlue <= 40, `blue fringe ${r.worstBlue}`);
+});
+
+test('existing soft transparency keeps its colour and alpha (40% black shadow beside an opaque shape)', async () => {
+  const r = await ctx.page.evaluate(async () => {
+    const src = document.createElement('canvas'); src.width = 40; src.height = 40;
+    const c = src.getContext('2d'); c.fillStyle = 'rgba(0,0,0,0.4)'; c.fillRect(0, 0, 20, 40);
+    c.fillStyle = 'rgb(0,0,255)'; c.fillRect(20, 0, 20, 40);
+    const out = await Cutout.composeCutout(await createImageBitmap(src), Cutout.createMask(40, 40, 255));
+    const d = out.getContext('2d').getImageData(0, 0, 40, 40).data;
+    const at = (x, y) => Array.from(d.slice((y * 40 + x) * 4, (y * 40 + x) * 4 + 4));
+    return { shadow: at(5, 20), shape: at(30, 20), soft: out.softAlpha };
+  });
+  assert.ok(r.shadow[3] >= 100 && r.shadow[3] <= 104, `shadow alpha ${r.shadow[3]}`);
+  assert.ok(r.shadow.slice(0, 3).every((v) => v <= 6), `shadow colour ${r.shadow}`);
+  assert.deepEqual(r.shape, [0, 0, 255, 255]);
+  assert.equal(r.soft, true);
 });

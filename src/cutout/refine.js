@@ -67,9 +67,11 @@ export function sharpenMask(mask, low = 0.25, high = 0.75) {
   return out;
 }
 
-// Sostituisce il colore dei pixel non opachi con la media del soggetto vicino (pixel quasi opachi),
-// così sul bordo non resta traccia del vecchio sfondo. L'alpha dell'uscita è la maschera.
-export function decontaminate(image, mask, radius = 8) {
+// Sostituisce il colore dei pixel di bordo con la media del soggetto vicino (pixel quasi opachi),
+// così sul bordo non resta traccia del vecchio sfondo. Se si passa `base` (l'alpha che l'immagine aveva già),
+// i pixel già semitrasparenti nell'originale (ombre, vetri) restano com'erano e non fanno da sorgente di
+// colore; l'alpha in uscita è il minimo tra maschera e `base`. Senza `base` l'alpha è la maschera.
+export function decontaminate(image, mask, radius = 8, base = null) {
   const { width: w, height: h } = mask;
   const n = w * h;
   const weight = new Float32Array(n);
@@ -77,7 +79,7 @@ export function decontaminate(image, mask, radius = 8) {
   const wg = new Float32Array(n);
   const wb = new Float32Array(n);
   for (let i = 0; i < n; i++) {
-    if (mask.data[i] >= 250) {
+    if (mask.data[i] >= 250 && (!base || base[i] >= 250)) {
       weight[i] = 1;
       wr[i] = image.data[i * 4];
       wg[i] = image.data[i * 4 + 1];
@@ -90,11 +92,11 @@ export function decontaminate(image, mask, radius = 8) {
   const bb = boxBlur(wb, w, h, radius);
   const data = new Uint8ClampedArray(n * 4);
   for (let i = 0; i < n; i++) {
-    const solid = mask.data[i] >= 250 || bw[i] < 1e-3;
-    data[i * 4] = solid ? image.data[i * 4] : br[i] / bw[i];
-    data[i * 4 + 1] = solid ? image.data[i * 4 + 1] : bg[i] / bw[i];
-    data[i * 4 + 2] = solid ? image.data[i * 4 + 2] : bb[i] / bw[i];
-    data[i * 4 + 3] = mask.data[i];
+    const keep = mask.data[i] >= 250 || bw[i] < 1e-3 || (base !== null && base[i] < 255);
+    data[i * 4] = keep ? image.data[i * 4] : br[i] / bw[i];
+    data[i * 4 + 1] = keep ? image.data[i * 4 + 1] : bg[i] / bw[i];
+    data[i * 4 + 2] = keep ? image.data[i * 4 + 2] : bb[i] / bw[i];
+    data[i * 4 + 3] = base ? Math.min(mask.data[i], base[i]) : mask.data[i];
   }
   return { width: w, height: h, data };
 }

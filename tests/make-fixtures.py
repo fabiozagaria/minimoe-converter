@@ -31,4 +31,10 @@ random.seed(1)
 open(os.path.join(out, "rotto.jpg"), "wb").write(bytes(random.randrange(256) for _ in range(500)))
 Image.new("RGB", (6000, 4000), (200, 120, 200)).save(os.path.join(out, "big.png"), optimize=True)
 Image.new("RGB", (400, 300), (30, 160, 90)).save(os.path.join(out, "medium.png"))
+Image.new("RGB", (300, 600), (30, 160, 90)).save(os.path.join(out, "portrait.png"))
+shadow = Image.new("RGBA", (40, 40), (0, 0, 0, 102))
+for x in range(20, 40):
+    for y in range(40):
+        shadow.putpixel((x, y), (0, 0, 255, 255))
+shadow.save(os.path.join(out, "shadow.png"))
 print("fixtures ok")
